@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LSAT Study Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Caveat:wght@600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --cream: #faf3e9;
+    --cream2: #f3e9da;
+    --blush: #f3d9d6;
+    --blush-deep: #e0a8a8;
+    --matcha: #8ba888;
+    --matcha-deep: #5f7d5c;
+    --gold: #c9a24b;
+    --ink: #3a332c;
+    --muted: #8a7f70;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    padding:48px 20px;
+    min-height:100vh;
+    background: var(--cream);
+    background-image:
+      radial-gradient(circle at 10% 10%, rgba(201,162,75,0.08), transparent 45%),
+      radial-gradient(circle at 90% 15%, rgba(139,168,136,0.10), transparent 40%),
+      radial-gradient(circle at 50% 100%, rgba(224,168,168,0.12), transparent 45%);
+    font-family:'Jost', sans-serif;
+    color: var(--ink);
+    display:flex;
+    justify-content:center;
+  }
+  .card{
+    width:100%;
+    max-width:820px;
+    background: var(--cream2);
+    background-image: linear-gradient(180deg, rgba(255,255,255,0.5), rgba(255,255,255,0) 200px);
+    border:1px solid rgba(201,162,75,0.25);
+    border-radius:18px;
+    position:relative;
+    padding:48px 44px 40px;
+    box-shadow: 0 20px 50px rgba(90,70,40,0.14), 0 2px 8px rgba(90,70,40,0.08);
+  }
+  .kicker{
+    font-family:'Jost', sans-serif;
+    font-size:12px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color: var(--gold);
+    margin-bottom:6px;
+  }
+  h1{
+    font-family:'Playfair Display', serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:42px;
+    margin:0 0 6px 0;
+    color:var(--ink);
+  }
+  .subtitle{
+    font-family:'Caveat', cursive;
+    font-size:22px;
+    color: var(--matcha-deep);
+    margin-bottom:30px;
+  }
+  .stats{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+    margin-bottom:28px;
+  }
+  .stat-card{
+    flex:1;
+    min-width:140px;
+    background: rgba(255,255,255,0.6);
+    border:1px solid rgba(201,162,75,0.3);
+    border-radius:14px;
+    padding:16px 20px;
+  }
+  .stat-card.blush{ background: rgba(243,217,214,0.55); border-color: rgba(224,168,168,0.5); }
+  .stat-card.matcha{ background: rgba(139,168,136,0.16); border-color: rgba(95,125,92,0.35); }
+  .stat-label{
+    font-size:11px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color: var(--muted);
+    margin-bottom:4px;
+  }
+  .stat-value{
+    font-family:'Playfair Display', serif;
+    font-size:30px;
+    font-weight:700;
+    color:var(--ink);
+  }
+  .goal-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    font-size:15px;
+    margin-bottom:30px;
+    color: var(--muted);
+    background: rgba(255,255,255,0.45);
+    border:1px solid rgba(201,162,75,0.25);
+    border-radius:14px;
+    padding:14px 18px;
+  }
+  .goal-row input{
+    font-family:'Jost', sans-serif;
+    font-weight:500;
+    font-size:15px;
+    width:60px;
+    padding:2px 6px;
+    border:none;
+    border-bottom:2px solid var(--gold);
+    background:transparent;
+    text-align:center;
+    color: var(--ink);
+  }
+  .progress-track{
+    height:10px;
+    width:100%;
+    background:rgba(90,70,40,0.08);
+    border-radius:8px;
+    overflow:hidden;
+    margin-top:0;
+  }
+  .progress-fill{
+    height:100%;
+    background: linear-gradient(90deg, var(--matcha-deep), var(--gold));
+    transition: width 0.3s ease;
+  }
+  form{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+    align-items:flex-end;
+    margin-bottom:32px;
+    padding-bottom:26px;
+    border-bottom:1px solid rgba(201,162,75,0.3);
+  }
+  .field{
+    display:flex;
+    flex-direction:column;
+    font-size:12px;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    color: var(--muted);
+  }
+  .field label{ margin-bottom:6px; }
+  .field input, .field select{
+    font-family:'Jost', sans-serif;
+    font-size:15px;
+    padding:8px 10px;
+    border:1px solid rgba(90,70,40,0.2);
+    border-radius:10px;
+    background:#fff;
+    color: var(--ink);
+  }
+  .field.notes{ flex:1; min-width:180px; }
+  button{
+    font-family:'Jost', sans-serif;
+    font-size:14px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    font-weight:500;
+    background: var(--matcha-deep);
+    color:#fff;
+    border:none;
+    padding:11px 24px;
+    border-radius:10px;
+    cursor:pointer;
+    transition: background 0.15s ease;
+  }
+  button:hover{ background:#4c6549; }
+  table{
+    width:100%;
+    border-collapse:collapse;
+  }
+  th{
+    text-align:left;
+    font-size:11px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color: var(--muted);
+    border-bottom:1px solid rgba(90,70,40,0.2);
+    padding:8px 6px;
+    font-weight:500;
+  }
+  td{
+    padding:12px 6px;
+    font-size:15px;
+    border-bottom:1px solid rgba(90,70,40,0.08);
+    vertical-align:top;
+  }
+  td.hours{ font-weight:600; color:var(--matcha-deep); white-space:nowrap; font-family:'Playfair Display', serif; }
+  td.section{ color: var(--muted); }
+  .del-btn{
+    background:none;
+    border:none;
+    color: var(--blush-deep);
+    cursor:pointer;
+    font-size:16px;
+    padding:0;
+  }
+  .del-btn:hover{ color:#c26d6d; }
+  .empty{
+    text-align:center;
+    color: var(--muted);
+    padding:28px 0;
+    font-family:'Caveat', cursive;
+    font-size:20px;
+  }
+  .star{ color: var(--gold); }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="kicker">✦ 2026</div>
+  <h1>LSAT Study Log</h1>
+
+  <div class="stats">
+    <div class="stat-card matcha">
+      <div class="stat-label">Total hours</div>
+      <div class="stat-value" id="totalHours">0</div>
+    </div>
+    <div class="stat-card blush">
+      <div class="stat-label">Sessions</div>
+      <div class="stat-value" id="totalSessions">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">This week</div>
+      <div class="stat-value" id="weekHours">0</div>
+    </div>
+  </div>
+
+  <div class="goal-row">
+    <span>Goal:</span> <input type="number" id="goalInput" min="0" step="1" value="150" /> <span>total hours</span>
+    <div style="flex:1">
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <span id="progressPct">0%</span>
+  </div>
+
+  <form id="entryForm">
+    <div class="field">
+      <label for="date">Date</label>
+      <input type="date" id="date" required>
+    </div>
+    <div class="field">
+      <label for="hours">Hours</label>
+      <input type="number" id="hours" min="0.25" step="0.25" placeholder="1.5" required>
+    </div>
+    <div class="field">
+      <label for="section">Section</label>
+      <select id="section">
+        <option>Logical Reasoning</option>
+        <option>Reading Comprehension</option>
+        <option>Logic Games</option>
+        <option>Full Practice Test</option>
+        <option>Review / Analysis</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="field notes">
+      <label for="notes">Notes</label>
+      <input type="text" id="notes" placeholder="e.g. PT 73, missed 4 on LR section 2">
+    </div>
+    <button type="submit">Add entry</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr><th>Date</th><th>Hours</th><th>Section</th><th>Notes</th><th></th></tr>
+    </thead>
+    <tbody id="entriesBody"></tbody>
+  </table>
+  <div class="empty" id="emptyState">No sessions logged yet — add your first one above <span class="star">✦</span></div>
+</div>
+
+<script>
+const STORAGE_KEY = 'lsat_study_entries';
+const GOAL_KEY = 'lsat_study_goal';
+
+function loadEntries(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch(e){ return []; }
+}
+function saveEntries(entries){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+}
+
+let entries = loadEntries();
+
+const dateInput = document.getElementById('date');
+dateInput.valueAsDate = new Date();
+
+const goalInput = document.getElementById('goalInput');
+const savedGoal = localStorage.getItem(GOAL_KEY);
+if(savedGoal) goalInput.value = savedGoal;
+goalInput.addEventListener('input', () => {
+  localStorage.setItem(GOAL_KEY, goalInput.value);
+  render();
+});
+
+document.getElementById('entryForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const date = document.getElementById('date').value;
+  const hours = parseFloat(document.getElementById('hours').value);
+  const section = document.getElementById('section').value;
+  const notes = document.getElementById('notes').value.trim();
+  if(!date || !hours) return;
+  entries.push({ id: Date.now(), date, hours, section, notes });
+  saveEntries(entries);
+  document.getElementById('hours').value = '';
+  document.getElementById('notes').value = '';
+  render();
+});
+
+function deleteEntry(id){
+  entries = entries.filter(en => en.id !== id);
+  saveEntries(entries);
+  render();
+}
+
+function startOfWeek(){
+  const now = new Date();
+  const day = now.getDay();
+  const diff = now.getDate() - day + (day === 0 ? -6 : 1);
+  const monday = new Date(now.setDate(diff));
+  monday.setHours(0,0,0,0);
+  return monday;
+}
+
+function render(){
+  const sorted = [...entries].sort((a,b) => new Date(b.date) - new Date(a.date));
+  const body = document.getElementById('entriesBody');
+  body.innerHTML = '';
+  document.getElementById('emptyState').style.display = sorted.length ? 'none' : 'block';
+
+  sorted.forEach(en => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${formatDate(en.date)}</td>
+      <td class="hours">${en.hours}</td>
+      <td class="section">${en.section}</td>
+      <td>${en.notes ? escapeHtml(en.notes) : ''}</td>
+      <td><button class="del-btn" title="Delete">✕</button></td>
+    `;
+    tr.querySelector('.del-btn').addEventListener('click', () => deleteEntry(en.id));
+    body.appendChild(tr);
+  });
+
+  const total = entries.reduce((sum, en) => sum + en.hours, 0);
+  document.getElementById('totalHours').textContent = round1(total);
+  document.getElementById('totalSessions').textContent = entries.length;
+
+  const weekStart = startOfWeek();
+  const weekTotal = entries
+    .filter(en => new Date(en.date) >= weekStart)
+    .reduce((sum, en) => sum + en.hours, 0);
+  document.getElementById('weekHours').textContent = round1(weekTotal);
+
+  const goal = parseFloat(goalInput.value) || 0;
+  const pct = goal > 0 ? Math.min(100, (total / goal) * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = Math.round(pct) + '%';
+}
+
+function round1(n){ return Math.round(n * 10) / 10; }
+
+function formatDate(d){
+  const dt = new Date(d + 'T00:00:00');
+  return dt.toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' });
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+render();
+</script>
+</body>
+</html>
